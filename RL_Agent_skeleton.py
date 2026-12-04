@@ -238,6 +238,7 @@ class organism:
         self.res_hist.append(result)  # contexts like last_result still see 1 / 0 / -1
         self.t += 1
 
+# hello
 # feedback loop which looks at the last 50 rounds and recalculates the best option each loop
 # how to recognize patterns?
 # class for "experts" where we store possibilities to predict
