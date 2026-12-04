@@ -540,7 +540,6 @@ def show_inferno_funnel(currentCircleIndex):
 
     fileName = f"inferno_funnel_circle_{currentCircleIndex + 1}.png"
     plt.savefig(fileName, dpi=150)
-    print(f"Funnel map saved as: {fileName}")
 
     try:
         plt.show()
@@ -596,7 +595,6 @@ def show_circle_graph(
 
     winRateFileName = f"{safeCircleName}_{safeGodName}_win_rate.png"
     plt.savefig(winRateFileName, dpi=150)
-    print(f"Graph saved as: {winRateFileName}")
 
     try:
         plt.show()
@@ -628,7 +626,7 @@ def show_status(playerState, circle):
 
 
 # ============================================================
-# SOUL SHOP: THRESHOLD REDUCTION
+# SOUL SHOP
 # ============================================================
 
 def buy_threshold_boost(playerState, circle, baseThreshold=None, winRate=0):
@@ -638,7 +636,8 @@ def buy_threshold_boost(playerState, circle, baseThreshold=None, winRate=0):
     Every 25 souls reduces the required win rate by 1 percentage point.
     The player can reduce it by up to 5 percentage points.
 
-    The player can also buy 1000 additional rounds for the next attempt.
+    The player can also buy Divine Favor, which automatically wins
+    the final 100 rounds of the next attempt.
     """
 
     originalThreshold = (
@@ -667,7 +666,7 @@ def buy_threshold_boost(playerState, circle, baseThreshold=None, winRate=0):
         print("1. Lower your win threshold by 1 percentage point - 25 souls")
         print("2. Lower your win threshold by 5 percentage points - 100 souls")
         print("3. Heal 10 health - 15 souls")
-        print("4. Play 1000 more rounds in the next attempt - 50 souls")
+        print("4. Automatically win the final 100 rounds - 50 souls")
         print("Press Enter to leave the soul shop")
 
         choice = input("Choose 1-4 or press Enter: ")
@@ -720,16 +719,17 @@ def buy_threshold_boost(playerState, circle, baseThreshold=None, winRate=0):
         elif choice == "4":
             if playerState["souls"] >= 50:
                 playerState["souls"] -= 50
-                playerState["nextRoundBonus"] = (
-                    playerState.get("nextRoundBonus", 0) + 1000
+                playerState["nextAutoWinRounds"] = (
+                    playerState.get("nextAutoWinRounds", 0) + 100
                 )
 
                 print(
-                    "Your next attempt in this circle will have "
-                    "1000 additional rounds."
+                    "Divine Favor purchased. "
+                    "Your next attempt will automatically win "
+                    "its final 100 rounds."
                 )
             else:
-                print("You do not have enough souls for this upgrade.")
+                print("You do not have enough souls for Divine Favor.")
 
         else:
             print("Invalid choice. Please choose 1, 2, 3, 4 or press Enter.")
@@ -746,7 +746,7 @@ circles = [
         "name": "Limbo",
         "god": "Charon",
         "description": "You enter Limbo, where virtuous souls who died without baptism dwell in quiet sorrow. No flames burn here, but you can never reach the light beyond. Charon, the ferryman, waits with one unchanging move.",
-        "specialRule": "No special rule.",
+        "specialRule": "Charon chooses one move at the start and uses that same move for every round.",
         "opponent": charon,
         "games": 1000,
         "winThreshold": 0.97
@@ -755,7 +755,7 @@ circles = [
         "name": "Lust",
         "god": "Minos",
         "description": "You descend into the second circle, where a ceaseless storm hurls the lustful through the darkness. Minos judges the damned and changes his judgment after five hundred rounds. Watch closely, traveler, or the wind will carry you away.",
-        "specialRule": "Minos changes his behavior after 500 rounds.",
+        "specialRule": "Minos uses his first move for the first 500 rounds, then switches to his last move for every round afterward.",
         "opponent": minos,
         "games": 1000,
         "winThreshold": 0.95
@@ -764,7 +764,7 @@ circles = [
         "name": "Gluttony",
         "god": "Cerberus",
         "description": "You reach the freezing rain of Gluttony. The gluttonous lie in filthy slush while Cerberus, the three-headed hound, barks above them. His hunger follows a rhythm: sometimes predictable, sometimes savage.",
-        "specialRule": "Cerberus follows an alternating pattern of hunger and rage.",
+        "specialRule": "On even rounds, Cerberus always plays paper. On odd rounds, he plays rock 40% of the time and scissors 60% of the time.",
         "opponent": cerberus,
         "games": 1000,
         "winThreshold": 0.65
@@ -773,7 +773,7 @@ circles = [
         "name": "Greed",
         "god": "Plutus",
         "description": "You enter the fourth circle, where hoarders and wasteful souls push enormous weights against one another forever. Plutus guards this place with a strong, repeating hunger for one move—though he does not reveal it at once.",
-        "specialRule": "You may spend souls to improve your required win rate.",
+        "specialRule": "Plutus plays scissors on the first round. After that, he plays paper 70% of the time and rock 30% of the time.",
         "opponent": plutus,
         "games": 1000,
         "winThreshold": 0.70
@@ -782,7 +782,7 @@ circles = [
         "name": "Wrath",
         "god": "Phlegyas",
         "description": "You stand beside the black waters of the Styx. The wrathful tear at one another on its surface, while the sullen gurgle beneath the mud. Phlegyas ferries souls across, but his choices offer you no pattern to seize.",
-        "specialRule": "Phlegyas offers no stable pattern to exploit.",
+        "specialRule": "Phlegyas chooses rock, paper, or scissors completely at random each round.",
         "opponent": phlegyas,
         "games": 1000,
         "winThreshold": 0.40
@@ -791,7 +791,7 @@ circles = [
         "name": "Heresy",
         "god": "The Furies",
         "description": "You pass through the iron walls of Dis into Heresy. Heretics lie in burning tombs, and the Furies circle above them. Their moves return again and again in a fixed order; learn the rhythm before it consumes you.",
-        "specialRule": "The Furies follow a repeating sequence.",
+        "specialRule": "The Furies repeat the sequence rock, paper, scissors over and over.",
         "opponent": furies,
         "games": 1000,
         "winThreshold": 0.90
@@ -800,7 +800,7 @@ circles = [
         "name": "Violence",
         "god": "The Minotaur",
         "description": "You enter the seventh circle, where the violent suffer in boiling blood, a thorny forest, and burning sand. The Minotaur stalks these rings in a repeating pattern: two moves of one kind, then two of another, then two more.",
-        "specialRule": "The Minotaur follows a repeating sequence of paired moves.",
+        "specialRule": "The Minotaur repeats the sequence rock, rock, paper, paper, scissors, scissors.",
         "opponent": minotaur,
         "games": 1000,
         "winThreshold": 0.90
@@ -809,7 +809,7 @@ circles = [
         "name": "Fraud",
         "god": "The Malebranche",
         "description": "You descend into Malebolge, the ten ditches of Fraud. The Malebranche seem random, yet a hidden preference changes every hundred rounds. Trust neither their words nor their apparent chance.",
-        "specialRule": "The Malebranche hide their true behavior; your displayed win rate may be misleading.",
+        "specialRule": "The Malebranche choose a favorite move every 100 rounds. They play that favorite 40% of the time and choose randomly otherwise.",
         "opponent": malebranche,
         "games": 1000,
         "winThreshold": 0.55
@@ -818,7 +818,7 @@ circles = [
         "name": "Treachery",
         "god": "Lucifer",
         "description": "You arrive at Cocytus, the frozen lake of Treachery. Lucifer waits at its center, chewing upon the greatest traitors of history. He copies your previous choice more often than not—betray your own habits, or he will betray you.",
-        "specialRule": "You have only one retry. A second failure means death.",
+        "specialRule": "Lucifer copies your previous move with 35% probability, but only if it was different from his own previous move. Otherwise, he chooses randomly.",
         "opponent": lucifer,
         "games": 1000,
         "winThreshold": 0.20
@@ -914,9 +914,6 @@ def play_circle(circle, playerState, penaltyRounds=0):
         warmup=6
     )
 
-    # Reset the soul reward milestone for this attempt.
-    playerState["lastSoulMilestone"] = 0
-
     currentCircleIndex = next(
         index
         for index, currentCircle in enumerate(circles)
@@ -950,37 +947,46 @@ def play_circle(circle, playerState, penaltyRounds=0):
     roundResults = []
     runningWinRate = []
 
+    # Divine Favor: automatically win the final rounds.
+    autoWinRounds = playerState.pop("nextAutoWinRounds", 0)
+    autoWinRounds = min(autoWinRounds, nGames)
+    normalRounds = nGames - autoWinRounds
+
     for game in range(nGames):
 
-        agentChoice = agent.makeChoice()
+        if game < normalRounds:
+            agentChoice = agent.makeChoice()
 
-        try:
-            opponentChoice = opponent.make_throw(agentChoice)
-        except TypeError:
-            opponentChoice = opponent.make_throw()
+            try:
+                opponentChoice = opponent.make_throw(agentChoice)
+            except TypeError:
+                opponentChoice = opponent.make_throw()
 
-        result = det_win(agentChoice, opponentChoice)
-        agent.processFeedback(result)
+            result = det_win(agentChoice, opponentChoice)
+            agent.processFeedback(result)
+
+        else:
+            # Divine Favor: automatically win the final rounds.
+            result = 1
+
         roundResults.append(result)
 
         if result == 1:
             agentWins += 1
             playerState["totalWins"] += 1
 
+            # Each win gives 0.05 soul.
+            # Every 50 wins gives one bonus soul.
+            playerState["souls"] += 0.05
+
+            if agentWins % 50 == 0:
+                playerState["souls"] += 1
+
         elif result == 0:
             draws += 1
 
         else:
             opponentWins += 1
-
-        # Reduced soul reward: 1 soul for every 25 wins.
-        newSouls = agentWins // 25
-
-        if newSouls > playerState["lastSoulMilestone"]:
-            playerState["souls"] += (
-                newSouls - playerState["lastSoulMilestone"]
-            )
-            playerState["lastSoulMilestone"] = newSouls
 
         runningWinRate.append(agentWins / (game + 1) * 100)
 
@@ -992,7 +998,7 @@ def play_circle(circle, playerState, penaltyRounds=0):
     print(f"  Wins: {agentWins} ({winRate:.2f}%)")
     print(f"  Draws: {draws} ({drawRate:.2f}%)")
     print(f"  Losses: {opponentWins} ({lossRate:.2f}%)")
-    print(f"  Souls collected in this circle: {agentWins // 25}")
+    print(f"  Souls collected in this circle: {playerState['souls']}")
     print(f"  Health remaining: {playerState['health']}/100")
 
     show_circle_graph(
@@ -1120,9 +1126,9 @@ def play_dantes_inferno():
         "souls": 0,
         "totalWins": 0,
         "expertWindow": 100,
-        "lastSoulMilestone": 0,
         "nextThresholdBoost": 0,
-        "nextRoundBonus": 0
+        "nextRoundBonus": 0,
+        "nextAutoWinRounds": 0
     }
 
     while circleIndex < len(circles):
