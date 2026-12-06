@@ -58,7 +58,7 @@ def det_win(player, opponent):
 #            continue
 
 agent = organism(choices) # insert choices as list
-bot = hildegard(choices) # kevin anna hildegard alberta detlef bernd norbert TODO change to specific BOT and let him select choice
+bot = kevin(choices) # kevin anna hildegard alberta detlef bernd norbert TODO change to specific BOT and let him select choice
 bot_hildegard = hildegard(choices)
 
 

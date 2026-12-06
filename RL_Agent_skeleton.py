@@ -47,6 +47,8 @@ SELECT_WINDOW = 30       # rounds used to score an expert
 MIN_OBSERVATIONS = 5     # results a choice needs before it counts as known
 SWITCH_MARGIN = 0.15     # how much better another expert must be to take over
 
+# 1 context has limited amount of rows: alberta has 2 rows ( odd rounds & even rounds )
+# for each possible choice each row holds a cell which contains how often each choice was thrown and the results of this --> average performance)
 
 class Cell:
     """Results of one choice in one context (within the window)."""
@@ -75,18 +77,21 @@ class Expert:
 
     # code for the minimum observations --> what to do if there are none etc.
     def propose(self, context, min_observations=MIN_OBSERVATIONS):
+        # first, the rows get sorted into known and unknown choices
         row = self.stats[context]
         # row looks like {"rock": Cell, "paper": Cell, "scissors": Cell}. If the context was never seen, the defaultdict creates a row of zeros
         # only choices with at least min_observations results inside the window count as known
-        known = {c: row[c].average() for c in self.choices if row[c].count >= min_observations}  # average result: total / count
+        known = {c: row[c].average() for c in self.choices if row[c].count >= min_observations}  # if row count over min observation, choice is known
         unknown = [c for c in self.choices if row[c].count < min_observations]  # fewer than min_observations (including 0) counts as unknown
 
         if not known:
             return None  # If no choice has enough observations, the expert has no basis for a recommendation. It returns None, and the organism ignores this expert for this round
 
+    # only the known choices are able to propose anything
+
         best = max(known.values())
 
-        chance = 1 / len(self.choices)  # win rate of a random choice
+        chance = 1 / len(self.choices)  # chance if a random choice is thrown 1 / 3 (choices) in this instance
         if best <= chance and unknown:  # best known choice is not better than guessing --> test an unknown choice
             return random.choice(unknown)
 
@@ -193,8 +198,8 @@ class organism:
 
         if scores:  # at least one expert made a proposal and has an average score
             return proposals[self._pick_expert(scores)]  # follows the proposal of this expert
-        if "global" in proposals:  # experts propose, but none has a track record yet: prefer the global one
-            return proposals["global"]
+        if "kevin_hildegard" in proposals:
+            return proposals["kevin_hildegard"]
         if proposals:  # global did not propose anything --> random choice between the proposals
             return random.choice(list(proposals.values()))
         return random.choice(self.possibleChoices)  # nothing known yet (too few observations): random
