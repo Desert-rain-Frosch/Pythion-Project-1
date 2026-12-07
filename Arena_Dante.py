@@ -390,10 +390,10 @@ def show_inferno_funnel(currentCircleIndex):
         "2. Lust",
         "3. Gluttony",
         "4. Greed",
-        "5. Wrath",
-        "6. Heresy",
-        "7. Violence",
-        "8. Fraud",
+        "5. Heresy",
+        "6. Violence",
+        "7. Fraud",
+        "8. Wrath",
         "9. Treachery"
     ]
 
@@ -557,7 +557,7 @@ def show_circle_graph(
 # SOUL SHOP
 # ============================================================
 
-def buy_threshold_boost(playerState, circle, baseThreshold=None, winRate=0):
+def buy_threshold_boost(playerState, circle, winRate=0):
     """
     Lets the player spend souls after losing a circle.
 
@@ -568,16 +568,15 @@ def buy_threshold_boost(playerState, circle, baseThreshold=None, winRate=0):
     the final 100 rounds of the next attempt.
     """
 
-    originalThreshold = (
-        baseThreshold
-        if baseThreshold is not None
-        else circle["winThreshold"]
-    )
+    # Uses the fixed threshold defined for the circle.
+    originalThreshold = circle["winThreshold"]
 
+    # The shop reduction starts at 0.
     thresholdBoost = 0
 
     while True:
 
+        # Calculates the threshold that will be used in the next attempt.
         currentThreshold = max(
             0.05,
             originalThreshold - thresholdBoost / 100
@@ -588,7 +587,9 @@ def buy_threshold_boost(playerState, circle, baseThreshold=None, winRate=0):
         print(f"Current health: {playerState['health']}/100")
         print(f"Current souls: {playerState['souls']}")
         print(f"Your previous win percentage: {winRate:.2f}%")
-        print(f"Current win threshold: {currentThreshold * 100:.1f}%")
+        print(f"Original win threshold: {originalThreshold * 100:.1f}%")
+        print(f"Threshold reduction: {thresholdBoost}%")
+        print(f"Next win threshold: {currentThreshold * 100:.1f}%")
         print("=" * 40)
 
         print("1. Lower your win threshold by 1 percentage point - 25 souls")
@@ -662,6 +663,7 @@ def buy_threshold_boost(playerState, circle, baseThreshold=None, winRate=0):
         else:
             print("Invalid choice. Please choose 1, 2, 3, 4 or press Enter.")
 
+    # Returns the total shop reduction.
     return thresholdBoost
 
 
@@ -669,8 +671,7 @@ def buy_threshold_boost(playerState, circle, baseThreshold=None, winRate=0):
 # DANTE'S CIRCLES OF HELL
 # ============================================================
 
-# The order is based on how difficult each opponent is for the agent:
-# fixed moves first, then predictable sequences, then biased/random opponents.
+# The thresholds are fixed and are used exactly as written.
 
 circles = [
     {
@@ -707,7 +708,7 @@ circles = [
         "specialRule": "Plutus plays scissors on the first round. After that, he plays paper 70% of the time and rock 30% of the time.",
         "opponent": plutus,
         "games": 1000,
-        "winThreshold": 0.65
+        "winThreshold": 0.30
     },
     {
         "name": "Heresy",
@@ -758,51 +759,6 @@ circles = [
 
 
 # ============================================================
-# CALIBRATE THE THRESHOLD FROM THE AGENT'S ACTUAL PERFORMANCE
-# ============================================================
-
-def estimate_win_rate(circle, playerState, nGames, trials=1, calibrationRounds=200):
-    """
-    Estimates the agent's likely win rate using short practice runs.
-
-    calibrationRounds controls how many rounds each practice run uses.
-    A smaller number makes the game much faster.
-    """
-
-    totalWins = 0
-    totalGames = 0
-
-    for _ in range(trials):
-        practiceOpponent = circle["opponent"](choices)
-        practiceAgent = organism(
-            choices,
-            expert_window=playerState["expertWindow"],
-            select_window=30,
-            warmup=6
-        )
-
-        practiceRounds = min(calibrationRounds, nGames)
-
-        for _ in range(practiceRounds):
-            agentChoice = practiceAgent.makeChoice()
-
-            try:
-                opponentChoice = practiceOpponent.make_throw(agentChoice)
-            except TypeError:
-                opponentChoice = practiceOpponent.make_throw()
-
-            result = det_win(agentChoice, opponentChoice)
-            practiceAgent.processFeedback(result)
-
-            if result == 1:
-                totalWins += 1
-
-            totalGames += 1
-
-    return totalWins / totalGames if totalGames else 0.0
-
-
-# ============================================================
 # PLAY THROUGH THE CIRCLES
 # ============================================================
 
@@ -826,30 +782,16 @@ def play_circle(circle, playerState, penaltyRounds=0):
     # Saves the number of souls before this circle begins.
     soulsBeforeCircle = playerState["souls"]
 
-    # Uses a short practice run to estimate the agent's likely win rate.
-    estimatedWinRate = estimate_win_rate(
-        circle,
-        playerState,
-        nGames,
-        trials=1,
-        calibrationRounds=200
-    )
-
-    # The threshold is only 1% below the agent's estimated performance.
-    # This makes the required win rate "close" to what the agent can achieve.
-    thresholdMargin = 0.01
-
-    calibratedThreshold = max(
-        0.05,
-        min(0.98, estimatedWinRate - thresholdMargin)
-    )
-
-    # Applies any threshold reduction bought in the soul shop.
+    # Applies the mercy reduction and shop reduction from the previous loss.
     thresholdBoost = playerState.pop("nextThresholdBoost", 0)
 
+    # Uses the fixed threshold defined for this circle.
+    baseThreshold = circle["winThreshold"]
+
+    # The mercy boost and soul shop can lower the threshold.
     winThreshold = max(
         0.05,
-        calibratedThreshold - thresholdBoost / 100
+        baseThreshold - thresholdBoost / 100
     )
 
     opponent = opponentClass(choices)
@@ -1009,13 +951,15 @@ def play_circle(circle, playerState, penaltyRounds=0):
 
     wait_for_enter()
 
-    # Opens the soul shop with the updated health value.
-    playerState["nextThresholdBoost"] = buy_threshold_boost(
+    # Opens the soul shop and gets the shop reduction.
+    shopBoost = buy_threshold_boost(
         playerState,
         circle,
-        calibratedThreshold,
         winRate
     )
+
+    # Saves the shop reduction for the next attempt.
+    playerState["nextThresholdBoost"] = shopBoost
 
     # Treachery has only one retry.
     if circleName == "Treachery" and penaltyRounds > 0:
