@@ -213,7 +213,7 @@ def det_win(player, opponent):
 
 
 # ============================================================
-# CIRCLE 1: LIMBO - CHARON
+# OPPONENTS
 # ============================================================
 
 class charon:
@@ -225,10 +225,6 @@ class charon:
     def make_throw(self):
         return self.fixed_move
 
-
-# ============================================================
-# CIRCLE 2: LUST - MINOS
-# ============================================================
 
 class minos:
 
@@ -246,10 +242,6 @@ class minos:
         self.current_index += 1
         return move
 
-
-# ============================================================
-# CIRCLE 3: GLUTTONY - CERBERUS
-# ============================================================
 
 class cerberus:
 
@@ -274,10 +266,6 @@ class cerberus:
         )[0]
 
 
-# ============================================================
-# CIRCLE 4: GREED - PLUTUS
-# ============================================================
-
 class plutus:
 
     def __init__(self, moves):
@@ -300,10 +288,6 @@ class plutus:
         )[0]
 
 
-# ============================================================
-# CIRCLE 5: WRATH - PHLEGYAS
-# ============================================================
-
 class phlegyas:
 
     def __init__(self, moves):
@@ -312,10 +296,6 @@ class phlegyas:
     def make_throw(self):
         return random.choice(self.moves)
 
-
-# ============================================================
-# CIRCLE 6: HERESY - THE FURIES
-# ============================================================
 
 class furies:
 
@@ -328,10 +308,6 @@ class furies:
         self.current_index = (self.current_index + 1) % len(self.moves)
         return move
 
-
-# ============================================================
-# CIRCLE 7: VIOLENCE - THE MINOTAUR
-# ============================================================
 
 class minotaur:
 
@@ -356,10 +332,6 @@ class minotaur:
         return move
 
 
-# ============================================================
-# CIRCLE 8: FRAUD - THE MALEBRANCHE
-# ============================================================
-
 class malebranche:
 
     def __init__(self, moves, switch_interval=100, bias=0.40):
@@ -380,10 +352,6 @@ class malebranche:
 
         return random.choice(self.moves)
 
-
-# ============================================================
-# CIRCLE 9: TREACHERY - LUCIFER
-# ============================================================
 
 class lucifer:
 
@@ -430,21 +398,21 @@ def show_inferno_funnel(currentCircleIndex):
     ]
 
     circleColors = [
-        "#8B0000",
-        "#B22222",
-        "#A0522D",
-        "#DAA520",
-        "#556B2F",
-        "#8B008B",
-        "#2F4F4F",
-        "#4B0082",
-        "#00008B"
+        "#BE0E0E",
+        "#A70C0C",
+        "#8F0A0A",
+        "#770909",
+        "#510707",
+        "#470505",
+        "#300303",
+        "#180202",
+        "#000000"
     ]
 
     fig, ax = plt.subplots(figsize=(8, 10))
 
     topWidth = 10.0
-    bottomWidth = 1.0
+    bottomWidth = 3.5
     topY = 0.0
     bottomY = -18.0
 
@@ -491,15 +459,9 @@ def show_inferno_funnel(currentCircleIndex):
                 f"{circleName}\n\nYOU ARE HERE",
                 ha="center",
                 va="center",
-                color="yellow",
-                fontsize=12,
+                color="white",
+                fontsize=15,
                 fontweight="bold",
-                bbox={
-                    "facecolor": "black",
-                    "alpha": 0.75,
-                    "edgecolor": "yellow",
-                    "boxstyle": "round,pad=0.4"
-                }
             )
 
         else:
@@ -510,20 +472,9 @@ def show_inferno_funnel(currentCircleIndex):
                 ha="center",
                 va="center",
                 color="white",
-                fontsize=11,
+                fontsize=14,
                 fontweight="bold"
             )
-
-    ax.text(
-        0,
-        bottomY - 1.2,
-        "LUCIFER",
-        ha="center",
-        va="center",
-        color="red",
-        fontsize=14,
-        fontweight="bold"
-    )
 
     ax.set_xlim(-6, 6)
     ax.set_ylim(bottomY - 2.5, topY + 1)
@@ -532,7 +483,7 @@ def show_inferno_funnel(currentCircleIndex):
 
     plt.title(
         "Dante's Inferno\nYour Current Circle",
-        fontsize=16,
+        fontsize=20,
         fontweight="bold"
     )
 
@@ -550,7 +501,7 @@ def show_inferno_funnel(currentCircleIndex):
 
 
 # ============================================================
-# WIN-RATE AND RESULT GRAPHS
+# WIN-RATE GRAPH
 # ============================================================
 
 def show_circle_graph(
@@ -565,8 +516,6 @@ def show_circle_graph(
     safeGodName = godName.replace(" ", "_")
 
     rounds = range(1, len(roundResults) + 1)
-
-    # GRAPH 1: RUNNING WIN RATE
 
     plt.figure(figsize=(10, 5))
 
@@ -602,27 +551,6 @@ def show_circle_graph(
         pass
 
     plt.close()
-
-
-# ============================================================
-# PLAYER STATUS
-# ============================================================
-
-def show_status(playerState, circle):
-    print("\n" + "=" * 60)
-    print("DANTE'S INFERNO")
-    print("=" * 60)
-
-    print(f"Current circle: {circle['name']}")
-    print(f"God: {circle['god']}")
-    print(f"Health: {playerState['health']}/100")
-    print(f"Souls: {playerState['souls']}")
-    print(f"Total wins: {playerState['totalWins']}")
-
-    print("\nCircle rule:")
-    print(circle["specialRule"])
-
-    print("=" * 60)
 
 
 # ============================================================
@@ -741,6 +669,9 @@ def buy_threshold_boost(playerState, circle, baseThreshold=None, winRate=0):
 # DANTE'S CIRCLES OF HELL
 # ============================================================
 
+# The order is based on how difficult each opponent is for the agent:
+# fixed moves first, then predictable sequences, then biased/random opponents.
+
 circles = [
     {
         "name": "Limbo",
@@ -749,7 +680,7 @@ circles = [
         "specialRule": "Charon chooses one move at the start and uses that same move for every round.",
         "opponent": charon,
         "games": 1000,
-        "winThreshold": 0.97
+        "winThreshold": 0.99
     },
     {
         "name": "Lust",
@@ -776,16 +707,7 @@ circles = [
         "specialRule": "Plutus plays scissors on the first round. After that, he plays paper 70% of the time and rock 30% of the time.",
         "opponent": plutus,
         "games": 1000,
-        "winThreshold": 0.70
-    },
-    {
-        "name": "Wrath",
-        "god": "Phlegyas",
-        "description": "You stand beside the black waters of the Styx. The wrathful tear at one another on its surface, while the sullen gurgle beneath the mud. Phlegyas ferries souls across, but his choices offer you no pattern to seize.",
-        "specialRule": "Phlegyas chooses rock, paper, or scissors completely at random each round.",
-        "opponent": phlegyas,
-        "games": 1000,
-        "winThreshold": 0.40
+        "winThreshold": 0.65
     },
     {
         "name": "Heresy",
@@ -794,7 +716,7 @@ circles = [
         "specialRule": "The Furies repeat the sequence rock, paper, scissors over and over.",
         "opponent": furies,
         "games": 1000,
-        "winThreshold": 0.90
+        "winThreshold": 0.95
     },
     {
         "name": "Violence",
@@ -803,7 +725,7 @@ circles = [
         "specialRule": "The Minotaur repeats the sequence rock, rock, paper, paper, scissors, scissors.",
         "opponent": minotaur,
         "games": 1000,
-        "winThreshold": 0.90
+        "winThreshold": 0.95
     },
     {
         "name": "Fraud",
@@ -815,13 +737,22 @@ circles = [
         "winThreshold": 0.55
     },
     {
+        "name": "Wrath",
+        "god": "Phlegyas",
+        "description": "You stand beside the black waters of the Styx. The wrathful tear at one another on its surface, while the sullen gurgle beneath the mud. Phlegyas ferries souls across, but his choices offer you no pattern to seize.",
+        "specialRule": "Phlegyas chooses rock, paper, or scissors completely at random each round.",
+        "opponent": phlegyas,
+        "games": 1000,
+        "winThreshold": 0.40
+    },
+    {
         "name": "Treachery",
         "god": "Lucifer",
         "description": "You arrive at Cocytus, the frozen lake of Treachery. Lucifer waits at its center, chewing upon the greatest traitors of history. He copies your previous choice more often than not—betray your own habits, or he will betray you.",
         "specialRule": "Lucifer copies your previous move with 35% probability, but only if it was different from his own previous move. Otherwise, he chooses randomly.",
         "opponent": lucifer,
         "games": 1000,
-        "winThreshold": 0.20
+        "winThreshold": 0.30
     }
 ]
 
@@ -830,38 +761,45 @@ circles = [
 # CALIBRATE THE THRESHOLD FROM THE AGENT'S ACTUAL PERFORMANCE
 # ============================================================
 
-def estimate_win_rate(circle, playerState, nGames, trials=3):
+def estimate_win_rate(circle, playerState, nGames, trials=1, calibrationRounds=200):
+    """
+    Estimates the agent's likely win rate using short practice runs.
 
-    total_wins = 0
-    total_games = 0
+    calibrationRounds controls how many rounds each practice run uses.
+    A smaller number makes the game much faster.
+    """
+
+    totalWins = 0
+    totalGames = 0
 
     for _ in range(trials):
-        practice_opponent = circle["opponent"](choices)
-
-        practice_agent = organism(
+        practiceOpponent = circle["opponent"](choices)
+        practiceAgent = organism(
             choices,
             expert_window=playerState["expertWindow"],
             select_window=30,
             warmup=6
         )
 
-        for _ in range(nGames):
-            agent_choice = practice_agent.makeChoice()
+        practiceRounds = min(calibrationRounds, nGames)
+
+        for _ in range(practiceRounds):
+            agentChoice = practiceAgent.makeChoice()
 
             try:
-                opponent_choice = practice_opponent.make_throw(agent_choice)
+                opponentChoice = practiceOpponent.make_throw(agentChoice)
             except TypeError:
-                opponent_choice = practice_opponent.make_throw()
+                opponentChoice = practiceOpponent.make_throw()
 
-            result = det_win(agent_choice, opponent_choice)
-            practice_agent.processFeedback(result)
+            result = det_win(agentChoice, opponentChoice)
+            practiceAgent.processFeedback(result)
 
             if result == 1:
-                total_wins += 1
+                totalWins += 1
 
-            total_games += 1
+            totalGames += 1
 
-    return total_wins / total_games if total_games else 0.0
+    return totalWins / totalGames if totalGames else 0.0
 
 
 # ============================================================
@@ -871,8 +809,12 @@ def estimate_win_rate(circle, playerState, nGames, trials=3):
 def play_circle(circle, playerState, penaltyRounds=0):
 
     circleName = circle["name"]
+
+    # "god" contains the god's name as text.
+    # "opponent" contains the opponent class used to create the enemy.
     godName = circle["god"]
     opponentClass = circle["opponent"]
+
     normalGames = circle["games"]
 
     nGames = max(1, normalGames - penaltyRounds)
@@ -881,23 +823,30 @@ def play_circle(circle, playerState, penaltyRounds=0):
     roundBonus = playerState.pop("nextRoundBonus", 0)
     nGames += roundBonus
 
+    # Saves the number of souls before this circle begins.
+    soulsBeforeCircle = playerState["souls"]
+
+    # Uses a short practice run to estimate the agent's likely win rate.
     estimatedWinRate = estimate_win_rate(
         circle,
         playerState,
         nGames,
-        trials=3
+        trials=1,
+        calibrationRounds=200
     )
 
-    thresholdMargin = 0.02
+    # The threshold is only 1% below the agent's estimated performance.
+    # This makes the required win rate "close" to what the agent can achieve.
+    thresholdMargin = 0.01
 
     calibratedThreshold = max(
         0.05,
-        min(0.99, estimatedWinRate + thresholdMargin)
+        min(0.98, estimatedWinRate - thresholdMargin)
     )
 
+    # Applies any threshold reduction bought in the soul shop.
     thresholdBoost = playerState.pop("nextThresholdBoost", 0)
 
-    # The shop reduction is subtracted from the threshold.
     winThreshold = max(
         0.05,
         calibratedThreshold - thresholdBoost / 100
@@ -914,6 +863,9 @@ def play_circle(circle, playerState, penaltyRounds=0):
         warmup=6
     )
 
+    # Resets the soul reward counter for this circle.
+    playerState["circleWinCounter"] = 0
+
     currentCircleIndex = next(
         index
         for index, currentCircle in enumerate(circles)
@@ -922,20 +874,27 @@ def play_circle(circle, playerState, penaltyRounds=0):
 
     show_inferno_funnel(currentCircleIndex)
 
-    # Combined status and circle introduction screen.
-    show_status(playerState, circle)
+    # New circle introduction screen.
+    print("\n" + "=" * 60)
+    print("DANTE'S INFERNO")
+    print("=" * 60)
 
     print(f"Entering Circle {circleName}.")
-    print(f"You must fight: {godName}.")
     print(circle["description"])
+    print(f"You must fight: {godName}.")
+
+    print("\nCircle rule:")
+    print(circle["specialRule"])
+
+    print("=" * 60)
+
+    print(f"Health: {playerState['health']}/100")
+    print(f"Souls: {playerState['souls']}")
     print(f"Games: {nGames}")
-
-    if roundBonus > 0:
-        print(f"Extra rounds purchased: {roundBonus}")
-
     print(f"Required wins: {requiredWins}")
     print(f"Win threshold: {winThreshold * 100:.1f}%")
     print(f"Threshold reduction: {thresholdBoost}%")
+
     print("=" * 60)
 
     wait_for_enter()
@@ -974,12 +933,14 @@ def play_circle(circle, playerState, penaltyRounds=0):
         if result == 1:
             agentWins += 1
             playerState["totalWins"] += 1
+            playerState["circleWinCounter"] += 1
 
-            # Each win gives 0.05 soul.
-            # Every 50 wins gives one bonus soul.
-            playerState["souls"] += 0.05
+            # Gives 1 soul for every 20 wins.
+            if playerState["circleWinCounter"] % 20 == 0:
+                playerState["souls"] += 1
 
-            if agentWins % 50 == 0:
+            # Gives 1 bonus soul for every 100 wins.
+            if agentWins % 100 == 0:
                 playerState["souls"] += 1
 
         elif result == 0:
@@ -994,11 +955,13 @@ def play_circle(circle, playerState, penaltyRounds=0):
     drawRate = draws / nGames * 100
     lossRate = opponentWins / nGames * 100
 
+    soulsEarned = playerState["souls"] - soulsBeforeCircle
+
     print(f"Results against {godName}:")
     print(f"  Wins: {agentWins} ({winRate:.2f}%)")
     print(f"  Draws: {draws} ({drawRate:.2f}%)")
     print(f"  Losses: {opponentWins} ({lossRate:.2f}%)")
-    print(f"  Souls collected in this circle: {playerState['souls']}")
+    print(f"  Souls collected in this circle: {soulsEarned}")
     print(f"  Health remaining: {playerState['health']}/100")
 
     show_circle_graph(
@@ -1025,19 +988,28 @@ def play_circle(circle, playerState, penaltyRounds=0):
 
         return True, 0
 
-    # Battle failure screen.
     print("\n" + "=" * 60)
     print("BATTLE FAILURE")
     print("=" * 60)
     print(f"You failed to defeat {godName}.")
+    print("You lose 20 health because you were wounded in battle.")
     print("Your opponent has survived the battle.")
     print("You must decide how to prepare for another attempt.")
     print("=" * 60)
 
+    # Removes health immediately after losing the battle.
+    playerState["health"] -= 20
+
+    # Checks whether the player has died before opening the soul shop.
+    if playerState["health"] <= 0:
+        print("Your health has reached zero.")
+        return False, -1
+
+    print(f"Your health is now {playerState['health']}/100.")
+
     wait_for_enter()
 
-    # The previous win percentage is displayed in the soul shop,
-    # directly above the current win threshold.
+    # Opens the soul shop with the updated health value.
     playerState["nextThresholdBoost"] = buy_threshold_boost(
         playerState,
         circle,
@@ -1054,9 +1026,9 @@ def play_circle(circle, playerState, penaltyRounds=0):
     input("Press Enter to continue to the next circle: ")
 
     print("You retry this circle, but it now has 100 fewer rounds.")
-    print("You lose 20 health because you were wounded in battle.")
 
-    playerState["health"] -= 20
+    # Do NOT subtract 20 health here again.
+    # It was already subtracted immediately after the battle failure.
 
     if playerState["health"] <= 0:
         print("Your health has reached zero.")
@@ -1106,8 +1078,8 @@ def show_victory(playerState):
     print(f"Health remaining: {playerState['health']}/100")
     print(f"Final score: {finalScore}")
 
-    print("\nYou have escaped the Inferno")
-    print("and become a small god of the underworld.")
+    print("\nYou have escaped the Inferno.")
+    print("Lucifer has granted you the opportunity\nto be part of the Underworld.")
 
     print("=" * 60)
 
@@ -1128,7 +1100,8 @@ def play_dantes_inferno():
         "expertWindow": 100,
         "nextThresholdBoost": 0,
         "nextRoundBonus": 0,
-        "nextAutoWinRounds": 0
+        "nextAutoWinRounds": 0,
+        "circleWinCounter": 0
     }
 
     while circleIndex < len(circles):
